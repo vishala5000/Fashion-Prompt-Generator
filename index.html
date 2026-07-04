@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Generator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#121212;
+    color:#fff;
+    padding:15px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.card{
+    background:#1f1f1f;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin:10px 0;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-size:17px;
+    cursor:pointer;
+    background:#2196F3;
+    color:#fff;
+}
+
+button:hover{
+    background:#1976D2;
+}
+
+textarea{
+    width:100%;
+    height:260px;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    resize:none;
+    font-size:15px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>Prompt Generator</h2>
+
+<div class="card">
+
+<label><input type="radio" name="mode" value="none" checked> None</label>
+
+<label><input type="radio" name="mode" value="v1"> V1</label>
+
+<label><input type="radio" name="mode" value="v2"> V2</label>
+
+<button onclick="generate()">Generate Prompt</button>
+
+<button onclick="copyPrompt()">Copy Prompt</button>
+
+</div>
+
+<div class="card">
+<textarea id="output" readonly></textarea>
+</div>
+
+</div>
+
+<script>
+
+// ====== ADD YOUR ITEMS LATER ======
+
+const outfit = `
+Black leather mini dress, White ribbed bodycon mini dress, Satin slip mini dress, Sequin party mini dress, Denim mini dress, Tweed mini dress, Corset mini dress, Blazer mini dress, Off-shoulder mini dress, One-shoulder mini dress, Halter neck mini dress, Strapless mini dress, Cut-out mini dress, Ruched mini dress, Mesh sleeve mini dress, Floral print mini dress, Polka dot mini dress, Animal print mini dress, Lace mini dress, Velvet mini dress, Knit sweater mini dress, Turtleneck mini dress, Long sleeve mini dress, Puff sleeve mini dress, Ruffle mini dress, Pleated tennis mini skirt with crop top, Leather mini skirt with bodysuit, Denim mini skirt with baby tee, Cargo mini skirt with tank top, Satin mini skirt with corset top, Plaid mini skirt with oversized sweater, Knit mini skirt co-ord set, Sequin mini skirt with blazer, Metallic mini dress, Feather trim mini dress, Sheer overlay mini dress, Bandage mini dress, Wrap mini dress, Asymmetrical hem mini dress, High neck mini dress, Fringe mini dress, Embellished mini dress, Crochet mini dress, Boho printed mini dress, Linen mini dress, Utility mini dress, Shirt mini dress, Belted mini dress, Tiered mini dress, Smocked mini dress, Y2K baby tee with pleated mini skirt, Graphic crop top with cargo mini skirt, Oversized blazer with micro mini skirt, Faux leather crop jacket with mini skirt, Denim jacket with white mini dress, Matching tweed co-ord mini set, Satin co-ord mini set, Knit lounge mini set, Sporty tennis mini outfit, Varsity jacket with mini skirt, Off-white monochrome mini outfit, All-black chic mini outfit, Barbie pink mini dress, Red bodycon mini dress, Emerald green satin mini dress, Sky blue mini dress, Chocolate brown knit mini dress, Ivory lace mini dress, Champagne sequin mini dress, Silver metallic mini dress, Gold shimmer mini dress, Neon green party mini dress, Lavender mini dress, Floral cottagecore mini dress, Minimalist beige mini dress, Ribbed tank mini dress, Square neck mini dress, Cowl neck satin mini dress, Open back mini dress, Bow detail mini dress, Bubble hem mini dress, Denim corset mini dress, Zip-front bodycon mini dress, High slit mini dress, Faux suede mini dress, Silk mini dress, Peplum mini dress, Sculpted corset mini dress, Crystal embellished mini dress, Rhinestone mesh mini dress, Western-inspired denim mini outfit, Parisian blazer and mini skirt set, Old money tweed mini ensemble, Coastal chic linen mini outfit, Mob wife faux fur mini outfit, Quiet luxury monochrome mini dress, Festival crochet mini outfit, Glam cocktail mini dress, Chic monochrome bodycon mini outfit, Elegant satin evening mini dress, Black bodycon mini dress, White satin mini dress, Red corset mini dress, Off-shoulder ruched mini dress, Strapless bodycon mini dress, One-shoulder asymmetric mini dress, Halter neck mini dress, Cowl neck satin mini dress, Square neck mini dress, Long sleeve mesh mini dress, Lace mini dress, Floral print mini dress, Polka dot mini dress, Leopard print mini dress, Snake print mini dress, Sequin party mini dress, Metallic silver mini dress, Gold shimmer mini dress, Rhinestone mini dress, Crystal embellished mini dress, Feather trim mini dress, Fringe mini dress, Sheer overlay mini dress, Mesh cut-out mini dress, Open back mini dress, Backless satin mini dress, High neck mini dress, Mock neck knit mini dress, Ribbed knit mini dress, Sweater mini dress, Cable knit mini dress, Turtleneck mini dress, Denim mini dress, Denim corset mini dress, Shirt mini dress, Oversized shirt mini dress, Utility mini dress, Blazer mini dress, Tweed mini dress, Bouclé mini dress, Linen mini dress, Crochet mini dress, Boho mini dress, Tiered babydoll mini dress, Puff sleeve mini dress, Balloon sleeve mini dress, Ruffle mini dress, Smocked mini dress, Wrap mini dress, Asymmetrical hem mini dress, Bubble hem mini dress, Drop waist mini dress, Pleated mini dress, Skater mini dress, A-line mini dress, Fit and flare mini dress, Bandage mini dress, Sculpted corset mini dress, Satin slip mini dress, Silk mini dress, Velvet mini dress, Faux leather mini dress, Patent leather mini dress, Vinyl mini dress, Cut-out waist mini dress, Side slit mini dress, Bow detail mini dress, Rosette detail mini dress, Draped mini dress, Gathered mini dress, Ruched side mini dress, Body-hugging jersey mini dress, Off-white minimalist mini dress, Chocolate brown mini dress, Butter yellow mini dress, Baby pink mini dress, Barbie pink mini dress, Powder blue mini dress, Sky blue mini dress, Emerald green mini dress, Olive green mini dress, Burgundy mini dress, Wine red mini dress, Cherry red mini dress, Navy blue mini dress, Black lace mini dress, White eyelet mini dress, Tropical print mini dress, Abstract print mini dress, Ombre mini dress, Sparkly cocktail mini dress, Holiday sequin mini dress, Festival mesh mini dress, Coastal linen mini dress, Quiet luxury mini dress, Old money tweed mini dress, Y2K bodycon mini dress, Coquette bow mini dress, Mob wife faux fur trim mini dress, Balletcore satin mini dress, Clean girl ribbed mini dress, Minimalist sleeveless mini dress,
+`
+.split(",")
+.map(x=>x.trim())
+.filter(Boolean);
+
+const pose = `
+Standing with one hand on hip, Both hands on hips, One leg crossed in front, Crossed ankles standing, Walking toward the camera, Walking away from the camera, Mid-stride runway walk, Looking over shoulder, Chin slightly raised, Looking down softly, Looking into the distance, Direct eye contact, Three-quarter body angle, Side profile pose, Full-body front pose, Full-body side pose, Full-body back pose, Leaning against a wall, Leaning on a railing, Leaning against a pillar, Sitting on a chair, Sitting on the edge of a chair, Sitting sideways, Sitting cross-legged, Sitting with legs extended, Sitting on stairs, Kneeling on one knee, Both knees on the ground, Squatting fashion pose, Reclining on a sofa, Lying on one side, Lying on stomach, Resting chin on hand, Hands framing face, Fingers touching lips, Touching neck, Touching collarbone, Running fingers through hair, Hair flip pose, Holding hair behind ear, Arms crossed confidently, Arms relaxed at sides, Arms raised overhead, One hand behind head, Both hands behind head, One hand in pocket, Holding sunglasses, Adjusting sunglasses, Holding a handbag, Holding a jacket over shoulder, Holding the hem of the dress, Twirling the dress, Looking back while walking, Turning mid-step, Wind-blown hair pose, Looking through a window, Looking into a mirror, Mirror reflection pose, Standing in a doorway, Leaning forward slightly, Leaning backward slightly, Hip popped to one side, Elegant back arch, One foot on tiptoe, Stretching one leg forward, Sitting with knees together, Sitting with ankles crossed, Resting elbows on knees, Candid laughing pose, Soft smile pose, Serious editorial expression, Closed eyes pose, Over-the-shoulder smile, Looking over sunglasses, Holding coffee cup, Holding flowers, Holding phone naturally, Looking at the floor, Looking upward, Looking to the side, Dynamic runway stance, Editorial power pose, High-fashion angular pose, Minimalist studio pose, Luxury campaign pose, Street-style candid pose, Monochrome editorial pose, Soft feminine pose, Bold confident stance, Relaxed casual stance, Playful movement pose, Jumping fashion pose, Spinning pose, Walking with flowing dress, One shoulder facing camera, Both shoulders squared, Side glance with chin down, Arms loosely folded, Resting hand on thigh, Sitting with one leg tucked under, Standing with hands behind back, Fashion magazine cover pose, Red carpet pose, Couture runway pose, Elegant evening gown pose, Chic casual pose, Minimal movement pose, Natural candid pose, Confident runway finish pose, Power walk pose, Catwalk crossover step, Strong shoulder-forward pose, Editorial crouch pose, Wide-leg fashion stance, One knee lifted pose, Side lean pose, Deep wall lean pose, Back against wall pose, Arms overhead stretch, Hand on collar pose, Jacket draped over shoulders, Coat flip pose, Blazer adjustment pose, Scarf movement pose, Dress swirl pose, Wind-catching fabric pose, Looking back over both shoulders, Chin tucked pose, Face tilted upward, Face tilted downward, Half-profile portrait, Extreme side profile, Close-up beauty pose, Beauty headshot with hands, Eyes closed beauty pose, Wet hair editorial pose, Tousled hair pose, Finger through hair pose, Hair behind both ears, Shoulder exposed pose, Off-shoulder elegance pose, Hand on waist with crossed legs, Relaxed slouch pose, Seated power pose, Seated sideways with crossed legs, Sitting on floor with knees bent, Sitting with one knee raised, Floor fashion stretch pose, Reclined floor pose, Lying with elbows supporting body, Looking up while lying down, Side-lying glamour pose, Legs extended toward camera, Legs crossed while reclining, Barefoot editorial pose, High heel emphasis pose, One heel lifted pose, Walking with coat flowing, Turning head mid-walk, Looking back during runway walk, Strong stride pose, Long step fashion pose, One hand touching face, Hand under chin pose, Both hands framing jawline, Hand covering one eye, Looking through fingers pose, Hand brushing cheek, Touching shoulder pose, Hand on neck from behind, Elbows out pose, Arms wrapped around body, Fashion shrug pose, Open jacket pose, Zipper adjustment pose, Glove adjustment pose, Holding clutch elegantly, Holding hat pose, Hat brim touch pose, Holding umbrella fashion pose, Sitting on stool pose, Leaning over stool pose, Standing behind chair pose, One foot on chair pose, Window light pose, Curtain interaction pose, Balcony pose, Staircase glamour pose, Elevator editorial pose, Hallway runway pose, Doorframe elegance pose, City street fashion pose, Crosswalk runway pose, Sidewalk candid pose, Rooftop editorial pose, Luxury hotel lobby pose, Café fashion pose, Museum gallery pose, Minimal studio silhouette pose, Shadow play pose, Spotlight pose, Backlit fashion pose, Silhouette side profile pose, Reflection in glass pose, Reflection in water pose, Looking into sunlight pose, Golden hour fashion pose, Sunset runway pose, Black and white editorial pose, High contrast studio pose, Vogue-inspired pose, Supermodel power stance, Paris runway pose, Milan fashion week pose, New York editorial pose, London fashion pose, Couture hand placement pose, Dramatic cape pose, Flowing gown pose, Sculptural body line pose, Elongated neck pose, Long-leg extension pose, Dynamic S-curve pose, Strong T-pose fashion variation, Relaxed asymmetrical stance, Confident hip shift pose, Editorial glance pose, Fierce runway finish pose, Timeless supermodel portrait pose, Luxury beauty campaign pose, High-end fashion advertisement pose, Iconic magazine cover stance, Classic supermodel walk pose, Avant-garde editorial pose, Minimal luxury pose, Modern runway finale pose
+`
+.split(",")
+.map(x=>x.trim())
+.filter(Boolean);
+
+const camera = `
+Full body shot, Full-length portrait, Head-to-toe shot, Three-quarter body shot, Half body shot, Waist-up shot, Mid-body shot, Bust shot, Shoulder-up portrait, Close-up portrait, Beauty close-up, Extreme close-up, Headshot, Beauty headshot, Side profile shot, Half-profile portrait, Three-quarter profile shot, Over-the-shoulder shot, Looking-back shot, Back view full body, Back three-quarter shot, Front full body shot, Front three-quarter shot, Front waist-up shot, Side full body shot, Side waist-up shot, Rear fashion portrait, Seated full body shot, Seated half body shot, Floor sitting shot, Kneeling portrait, Squatting portrait, Standing portrait, Walking full body shot, Walking waist-up shot, Mid-stride action shot, Runway walk shot, Runway finish shot, Catwalk front shot, Catwalk side shot, Catwalk rear shot, Dynamic motion shot, Twirl action shot, Hair flip shot, Fabric flow shot, Dress movement shot, Wind-blown portrait, Elegant silhouette shot, Hero portrait shot, Low-angle full body shot, Low-angle waist-up shot, Low-angle beauty shot, Hero low-angle shot, Ground-level perspective, Worm's-eye view shot, High-angle full body shot, High-angle portrait, Bird's-eye portrait, Top-down portrait, Overhead editorial shot, Dutch-angle shot, Dynamic diagonal composition, Cinematic portrait, Editorial framing, Magazine cover crop, Vogue-style crop, Luxury campaign framing, Beauty campaign crop, Jewelry campaign shot, Cosmetic campaign shot, Fashion advertisement shot, Eye-level portrait, Eye-level full body shot, Eye-level beauty shot, Hip-level perspective, Waist-level perspective, Knee-level perspective, Shoulder-level framing, Face-level framing, Tight beauty crop, Loose portrait crop, Environmental portrait, Lifestyle fashion shot, Street-style framing, Rooftop portrait, Balcony portrait, Staircase portrait, Hallway portrait, Doorway portrait, Window-frame portrait, Architectural portrait, Luxury hotel portrait, Museum portrait, Café portrait, City street portrait, Crosswalk portrait, Alleyway portrait, Garden portrait, Beach portrait, Oceanfront portrait, Desert portrait, Forest portrait, Mountain portrait, Yacht portrait, Convertible car portrait, Vintage car portrait, Luxury interior portrait, Penthouse portrait, Marble hallway portrait, Spiral staircase portrait, Long hallway perspective, Tunnel perspective, Leading-lines composition, Symmetrical composition, Rule-of-thirds composition, Negative-space composition, Centered composition, Off-center composition, Frame-within-frame shot, Circular framing shot, Curved architecture shot, Reflection portrait, Mirror reflection shot, Glass reflection shot, Water reflection shot, Shadow portrait, Silhouette portrait, Backlit portrait, Rim-light portrait, Window-light portrait, Golden-hour portrait, Blue-hour portrait, Sunset silhouette shot, Sunrise portrait, Butterfly lighting portrait, Rembrandt lighting portrait, Split-light portrait, Clamshell beauty lighting, Side-light portrait, Soft-light beauty shot, Hard-light editorial, High-key portrait, Low-key portrait, White backdrop portrait, Black backdrop portrait, Gray seamless portrait, Minimal studio portrait, Seamless studio shot, Wide-angle portrait, Ultra-wide portrait, 35mm environmental portrait, 50mm portrait, 85mm beauty portrait, 135mm compressed portrait, Telephoto fashion portrait, Long-lens runway shot, Compression portrait, Tracking shot, Dolly-in shot, Dolly-out shot, Push-in camera shot, Pull-back camera shot, Panning shot, Freeze-motion shot, Motion-blur shot, Editorial zoom crop, Fashion catalog front shot, Fashion catalog side shot, Fashion catalog back shot, Ecommerce full-body shot, Ecommerce half-body shot, Lookbook full-body shot, Lookbook waist-up shot, Editorial seated crop, Editorial standing crop, Editorial walking crop, Luxury branding portrait, Couture campaign shot, Designer lookbook shot, High-fashion editorial shot, Supermodel campaign shot, Supermodel runway portrait, Red carpet portrait, Evening gown portrait, Cocktail dress portrait, Mini dress portrait, Blazer fashion portrait, Leather fashion portrait, Denim editorial portrait, Resort fashion portrait, Swimwear campaign portrait, Bridal fashion portrait, Old-money editorial portrait, Quiet luxury portrait, Clean-girl portrait, Balletcore portrait, Coquette portrait, Monochrome fashion portrait, Editorial power portrait, Strong fashion stance, Feminine glamour portrait, Fierce runway portrait, Confident eye-contact portrait, Soft-expression portrait, Candid luxury portrait, Signature campaign portrait, Hero billboard portrait, Premium brand portrait, Luxury fashion cover shot, Iconic magazine cover portrait, Timeless supermodel portrait, Fashion Week backstage portrait, Dressing-room mirror shot, Studio flash portrait, Natural-light portrait, Editorial storytelling portrait, Dramatic fashion portrait, Luxury lifestyle portrait, Chic minimalist portrait, Elegant couture portrait, Signature editorial angle, High-impact campaign shot, Viral fashion portrait, Scroll-stopping fashion shot, Cover-worthy beauty portrait, Premium commercial portrait, Dynamic S-curve portrait, Long-leg emphasis portrait, Model portfolio hero shot, Fashion portfolio signature shot, Editorial masterpiece portrait, Luxury visual campaign shot, Ultimate supermodel hero angle
+`
+.split(",")
+.map(x=>x.trim())
+.filter(Boolean);
+
+// ================================
+
+const V1="most engaging, 8k, high contrast, dynamic camera angles, most engaging attractive face real expressions, high contrast,";
+
+const V2="most engaging, 8k, high contrast, dynamic camera angles, most engaging attractive face real expressions, Hyper-realistic, 8K UHD, ultra-detailed, HDR, cinematic lighting, dynamic composition, high contrast, lifelike expressions, photorealistic, masterpiece,";
+
+function shuffle(arr){
+    let a=[...arr];
+    for(let i=a.length-1;i>0;i--){
+        let j=Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+}
+
+function pick(arr,count){
+    return shuffle(arr).slice(0,Math.min(count,arr.length));
+}
+
+function generate(){
+
+    let mode=document.querySelector('input[name="mode"]:checked').value;
+
+    let prefix="";
+
+    if(mode==="v1") prefix=V1;
+    if(mode==="v2") prefix=V2;
+
+    let o=pick(outfit,3);
+    let p=pick(pose,3);
+    let c=pick(camera,3);
+
+    let result="";
+
+    if(prefix!=""){
+        result+=prefix+"\n\n";
+    }
+
+    result+="Outfit:\n";
+    result+=o.join(", ");
+
+    result+="\n\nPose:\n";
+    result+=p.join(", ");
+
+    result+="\n\nCamera:\n";
+    result+=c.join(", ");
+
+    document.getElementById("output").value=result;
+
+}
+
+function copyPrompt(){
+
+    let text=document.getElementById("output").value;
+
+    if(text===""){
+        alert("Generate a prompt first.");
+        return;
+    }
+
+    navigator.clipboard.writeText(text);
+
+    alert("Copied!");
+
+}
+
+</script>
+
+</body>
+</html>
